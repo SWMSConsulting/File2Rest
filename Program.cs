@@ -57,7 +57,7 @@ public class Program
             CustomHeaderValue = options.CustomHeaderValue ?? string.Empty,
             BasicUsername = options.BasicUsername ?? string.Empty,
             BasicPassword = options.BasicPassword ?? string.Empty,
-            CronExpression = options.CronExpression ?? "0 */5 * * * *",
+            CronExpression = options.CronExpression ?? "0 */5 * * * ?",
             PollingIntervalSeconds = options.PollingIntervalSeconds,
             SourceIdentifier = options.SourceIdentifier ?? string.Empty,
             SkipTlsVerify = options.SkipTlsVerify
@@ -92,10 +92,10 @@ public class Program
 
         // Determine cron expression from polling interval if default
         string cronExpr = settings.CronExpression;
-        if (cronExpr == "0 */5 * * * *" && settings.PollingIntervalSeconds != 300)
+        if (cronExpr == "0 */5 * * * ?" && settings.PollingIntervalSeconds != 300)
         {
             // Convert polling interval to a simple cron expression (seconds-based)
-            cronExpr = $"0/{settings.PollingIntervalSeconds} * * * * *";
+            cronExpr = $"*/{settings.PollingIntervalSeconds} * * * * ?";
         }
 
         logger.Info($"Configuration:");

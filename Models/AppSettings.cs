@@ -40,8 +40,8 @@ public class CliOptions
     [Option("basic-pass", Required = false, Default = null, HelpText = "Password for Basic authentication.")]
     public string? BasicPassword { get; set; }
 
-    [Option('c', "cron", Required = false, Default = "0 */5 * * * *", HelpText = "Cron expression for download polling. Default: every 5 minutes.")]
-    public string CronExpression { get; set; } = "0 */5 * * * *";
+    [Option('c', "cron", Required = false, Default = "0 */5 * * * ?", HelpText = "Cron expression for download polling. Default: every 5 minutes.")]
+    public string CronExpression { get; set; } = "0 */5 * * * ?";
 
     [Option('p', "polling-interval", Required = false, Default = 300, HelpText = "Polling interval in seconds (alternative to cron). Default: 300.")]
     public int PollingIntervalSeconds { get; set; }
@@ -72,7 +72,7 @@ public class AppSettings
     public string CustomHeaderValue { get; set; } = string.Empty;
     public string BasicUsername { get; set; } = string.Empty;
     public string BasicPassword { get; set; } = string.Empty;
-    public string CronExpression { get; set; } = "0 */5 * * * *";
+    public string CronExpression { get; set; } = "0 */5 * * *";
     public int PollingIntervalSeconds { get; set; } = 300;
     public string UserName { get; set; } = Environment.UserName;
     public string HostName { get; set; } = Environment.MachineName;
