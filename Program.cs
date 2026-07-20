@@ -129,7 +129,7 @@ public class Program
         {
             var uploadHttpClient = new HttpClient(httpClientHandler)
             {
-                BaseAddress = new Uri(Path.GetDirectoryName(settings.UploadEndpoint) ?? "/", UriKind.RelativeOrAbsolute),
+                BaseAddress = new Uri(settings.UploadEndpoint),
                 Timeout = TimeSpan.FromMinutes(5)
             };
 
@@ -152,7 +152,7 @@ public class Program
         {
             var downloadHttpClient = new HttpClient()
             {
-                BaseAddress = new Uri(Path.GetDirectoryName(settings.DownloadEndpoint) ?? "/", UriKind.RelativeOrAbsolute),
+                BaseAddress = new Uri(settings.DownloadEndpoint),
                 Timeout = TimeSpan.FromMinutes(5)
             };
 
