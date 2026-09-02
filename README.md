@@ -50,11 +50,12 @@ dotnet run -- [options]
 
 | Short | Long | Description |
 |-------|------|-------------|
-| `-w` | `--watch-folder` | Directory to watch for new files to upload |
 | `-u` | `--upload-endpoint` | REST endpoint to POST new files to |
+| `-w` | `--watch-folder` | Directory to watch for new files to upload |
+| | `--move-uploaded-to` | Move successfully uploaded files to this folder. If relative, treated as a subfolder of the watch folder. |
 | `-d` | `--download-endpoint` | REST endpoint to GET files for download |
-| | `--category-path` | Mapping of file category to import path in the form `category=path`. Can be specified multiple times. |
 | `-i` | `--import-folder` | Directory to save downloaded files to |
+| | `--category-path` | Mapping of file category to import path in the form `category=path`. Can be specified multiple times. If relative, treated as a subfolder of the import folder. |
 | `-a` | `--auth-mode` | Authentication mode: `None`, `ApiKey`, `Header`, `Basic` |
 | `-k` | `--api-key` | API key value (for ApiKey auth mode) |
 | | `--api-key-name` | Header name for API key (default: `X-API-Key`) |

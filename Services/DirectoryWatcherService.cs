@@ -15,13 +15,17 @@ public class DirectoryWatcherService : IDisposable
     private readonly HashSet<string> _filesBeingProcessed = new(StringComparer.OrdinalIgnoreCase);
     private readonly object _lock = new();
     private readonly int _debounceMilliseconds;
+    private readonly string _watchFolder;
+    private readonly string _moveUploadedTo;
     private bool _isDisposed;
 
-    public DirectoryWatcherService(string watchFolder, FileUploadService uploadService, ILogger logger, int debounceMilliseconds = 3000)
+    public DirectoryWatcherService(string watchFolder, FileUploadService uploadService, ILogger logger, int debounceMilliseconds = 3000, string moveUploadedTo = "")
     {
         _uploadService = uploadService;
         _logger = logger;
         _debounceMilliseconds = debounceMilliseconds;
+        _watchFolder = watchFolder;
+        _moveUploadedTo = moveUploadedTo ?? string.Empty;
 
         _fileSystemWatcher = new FileSystemWatcher(watchFolder)
         {
@@ -80,7 +84,31 @@ public class DirectoryWatcherService : IDisposable
                     // If we can open it exclusively for read, it's fully written
                 }
 
-                await _uploadService.UploadFileAsync(filePath);
+                var uploaded = await _uploadService.UploadFileAsync(filePath);
+                if (uploaded && !string.IsNullOrEmpty(_moveUploadedTo))
+                {
+                    try
+                    {
+                        var destFolder = Path.IsPathRooted(_moveUploadedTo) ? _moveUploadedTo : Path.Combine(_watchFolder, _moveUploadedTo);
+                        Directory.CreateDirectory(destFolder);
+
+                        var destPath = Path.Combine(destFolder, Path.GetFileName(filePath));
+                        if (File.Exists(destPath))
+                        {
+                            var ext = Path.GetExtension(destPath);
+                            var name = Path.GetFileNameWithoutExtension(destPath);
+                            var ts = DateTime.Now.ToString("yyyyMMddHHmmssfff");
+                            destPath = Path.Combine(destFolder, $"{name}_{ts}{ext}");
+                        }
+
+                        File.Move(filePath, destPath);
+                        _logger.Info($"Moved uploaded file '{Path.GetFileName(filePath)}' -> {destPath}");
+                    }
+                    catch (Exception ex)
+                    {
+                        _logger.Error($"Failed to move uploaded file '{filePath}': {ex.Message}");
+                    }
+                }
             }
             catch (IOException)
             {

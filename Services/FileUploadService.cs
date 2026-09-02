@@ -22,14 +22,14 @@ public class FileUploadService : IDisposable
         _uploadEndpoint = settings.UploadEndpoint;
     }
 
-    public async Task UploadFileAsync(string filePath)
+    public async Task<bool> UploadFileAsync(string filePath)
     {
         try
         {
             if (!File.Exists(filePath))
             {
                 _logger.Warn($"File not found: {filePath}");
-                return;
+                return false;
             }
 
             var fileBytes = await File.ReadAllBytesAsync(filePath);
@@ -60,16 +60,19 @@ public class FileUploadService : IDisposable
             if (response.IsSuccessStatusCode)
             {
                 _logger.Info($"Successfully uploaded: {payload.FileName}");
+                return true;
             }
             else
             {
                 var errorBody = await response.Content.ReadAsStringAsync();
                 _logger.Error($"Upload failed for {payload.FileName}. Status: {response.StatusCode}, Body: {errorBody}");
+                return false;
             }
         }
         catch (Exception ex)
         {
             _logger.Error($"Exception while uploading {filePath}: {ex.Message}");
+            return false;
         }
     }
 

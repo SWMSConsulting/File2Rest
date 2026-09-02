@@ -63,6 +63,9 @@ public class Program
             SkipTlsVerify = options.SkipTlsVerify
         };
 
+        // Move uploaded files option
+        settings.MoveUploadedTo = options.MoveUploadedTo ?? string.Empty;
+
         // Parse category=path mappings from CLI into settings.CategoryImportFolders
         if (options.CategoryPaths != null)
         {
@@ -176,7 +179,7 @@ public class Program
             }
 
             uploadService = new FileUploadService(uploadHttpClient, settings, logger);
-            directoryWatcher = new DirectoryWatcherService(settings.WatchFolder, uploadService, logger);
+            directoryWatcher = new DirectoryWatcherService(settings.WatchFolder, uploadService, logger, moveUploadedTo: settings.MoveUploadedTo);
         }
 
         // --- Setup Download Service & Quartz Scheduler ---

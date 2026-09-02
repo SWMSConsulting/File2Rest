@@ -49,6 +49,9 @@ public class CliOptions
     [Option("category-path", Required = false, HelpText = "Mapping of file category to import path in the form 'category=path'. Can be specified multiple times.")]
     public IEnumerable<string>? CategoryPaths { get; set; }
 
+    [Option("move-uploaded-to", Required = false, HelpText = "Move successfully uploaded files to this folder. If relative, treated as a subfolder of the watch folder.")]
+    public string? MoveUploadedTo { get; set; }
+
     [Option('s', "source-id", Required = false, Default = null, HelpText = "Optional source identifier included in upload metadata.")]
     public string? SourceIdentifier { get; set; }
 
@@ -70,6 +73,8 @@ public class AppSettings
     public string ImportFolder { get; set; } = string.Empty;
     // Mapping from file category to folder path. Values may be absolute or relative to ImportFolder.
     public Dictionary<string, string> CategoryImportFolders { get; set; } = new();
+    // Optional folder to move successfully uploaded files to. If empty, files are left in place.
+    public string MoveUploadedTo { get; set; } = string.Empty;
     public AuthMode AuthMode { get; set; } = AuthMode.None;
     public string ApiKey { get; set; } = string.Empty;
     public string ApiKeyName { get; set; } = "X-API-Key";
