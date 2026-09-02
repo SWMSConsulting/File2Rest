@@ -63,6 +63,33 @@ public class Program
             SkipTlsVerify = options.SkipTlsVerify
         };
 
+        // Parse category=path mappings from CLI into settings.CategoryImportFolders
+        if (options.CategoryPaths != null)
+        {
+            foreach (var mapping in options.CategoryPaths)
+            {
+                if (string.IsNullOrWhiteSpace(mapping))
+                    continue;
+
+                var idx = mapping.IndexOf('=');
+                if (idx <= 0 || idx == mapping.Length - 1)
+                {
+                    logger.Warn($"Invalid category-path mapping: '{mapping}'. Expected format 'category=path'.");
+                    continue;
+                }
+
+                var category = mapping.Substring(0, idx).Trim();
+                var path = mapping.Substring(idx + 1).Trim();
+                if (string.IsNullOrEmpty(category) || string.IsNullOrEmpty(path))
+                {
+                    logger.Warn($"Invalid category-path mapping: '{mapping}'. Category or path empty.");
+                    continue;
+                }
+
+                settings.CategoryImportFolders[category] = path;
+            }
+        }
+
         // Validate required options
         if (string.IsNullOrEmpty(settings.WatchFolder) && string.IsNullOrEmpty(settings.DownloadEndpoint))
         {
@@ -103,6 +130,14 @@ public class Program
         logger.Info($"  Upload Endpoint:   {settings.UploadEndpoint}");
         logger.Info($"  Download Endpoint: {settings.DownloadEndpoint}");
         logger.Info($"  Import Folder:     {settings.ImportFolder}");
+        if (settings.CategoryImportFolders != null && settings.CategoryImportFolders.Count > 0)
+        {
+            logger.Info("  Category mappings:");
+            foreach (var kv in settings.CategoryImportFolders)
+            {
+                logger.Info($"    {kv.Key} => {kv.Value}");
+            }
+        }
         logger.Info($"  Auth Mode:         {settings.AuthMode}");
         logger.Info($"  Cron Expression:   {cronExpr}");
         logger.Info($"  Source ID:         {settings.SourceIdentifier}");

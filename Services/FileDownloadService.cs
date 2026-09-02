@@ -13,6 +13,7 @@ public class FileDownloadService : IDisposable
     private readonly ILogger _logger;
     private readonly string _downloadEndpoint;
     private readonly string _importFolder;
+    private readonly IReadOnlyDictionary<string, string> _categoryFolders;
 
     public FileDownloadService(HttpClient httpClient, AppSettings settings, ILogger logger)
     {
@@ -21,6 +22,7 @@ public class FileDownloadService : IDisposable
         _logger = logger;
         _downloadEndpoint = settings.DownloadEndpoint;
         _importFolder = settings.ImportFolder;
+        _categoryFolders = settings.CategoryImportFolders ?? new Dictionary<string, string>();
     }
 
     public async Task PollAndDownloadFilesAsync()
@@ -79,7 +81,25 @@ public class FileDownloadService : IDisposable
                     }
 
                     var fileBytes = Convert.FromBase64String(entry.Base64Content);
-                    var destinationPath = Path.Combine(_importFolder, entry.FileName);
+
+                    // Determine destination folder based on file category mapping (if any)
+                    var destFolder = _importFolder;
+                    if (!string.IsNullOrEmpty(entry.FileCategory))
+                    {
+                        if (_categoryFolders.TryGetValue(entry.FileCategory, out var mappedPath) && !string.IsNullOrEmpty(mappedPath))
+                        {
+                            // If mapping is absolute use it, otherwise treat as relative to base import folder
+                            destFolder = Path.IsPathRooted(mappedPath) ? mappedPath : Path.Combine(_importFolder, mappedPath);
+                        }
+                        else
+                        {
+                            // If no explicit mapping provided, create a subfolder named after the category
+                            destFolder = Path.Combine(_importFolder, entry.FileCategory);
+                        }
+                    }
+                    Directory.CreateDirectory(destFolder);
+
+                    var destinationPath = Path.Combine(destFolder, entry.FileName);
 
                     // Handle duplicate filenames by appending timestamp
                     if (File.Exists(destinationPath))
@@ -88,7 +108,7 @@ public class FileDownloadService : IDisposable
                         var nameWithoutExt = Path.GetFileNameWithoutExtension(entry.FileName);
                         var timestamp = DateTime.Now.ToString("yyyyMMddHHmmssfff");
                         var uniqueName = $"{nameWithoutExt}_{timestamp}{extension}";
-                        destinationPath = Path.Combine(_importFolder, uniqueName);
+                        destinationPath = Path.Combine(destFolder, uniqueName);
                         _logger.Warn($"File '{entry.FileName}' already exists, saving as '{Path.GetFileName(destinationPath)}'");
                     }
 

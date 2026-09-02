@@ -46,6 +46,9 @@ public class CliOptions
     [Option('p', "polling-interval", Required = false, Default = 300, HelpText = "Polling interval in seconds (alternative to cron). Default: 300.")]
     public int PollingIntervalSeconds { get; set; }
 
+    [Option("category-path", Required = false, HelpText = "Mapping of file category to import path in the form 'category=path'. Can be specified multiple times.")]
+    public IEnumerable<string>? CategoryPaths { get; set; }
+
     [Option('s', "source-id", Required = false, Default = null, HelpText = "Optional source identifier included in upload metadata.")]
     public string? SourceIdentifier { get; set; }
 
@@ -65,6 +68,8 @@ public class AppSettings
     public string UploadEndpoint { get; set; } = string.Empty;
     public string DownloadEndpoint { get; set; } = string.Empty;
     public string ImportFolder { get; set; } = string.Empty;
+    // Mapping from file category to folder path. Values may be absolute or relative to ImportFolder.
+    public Dictionary<string, string> CategoryImportFolders { get; set; } = new();
     public AuthMode AuthMode { get; set; } = AuthMode.None;
     public string ApiKey { get; set; } = string.Empty;
     public string ApiKeyName { get; set; } = "X-API-Key";

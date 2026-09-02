@@ -46,6 +46,9 @@ public class FileEntry
     [JsonPropertyName("fileName")]
     public string FileName { get; set; } = string.Empty;
 
+    [JsonPropertyName("fileCategory")]
+    public string FileCategory { get; set; } = string.Empty;
+
     [JsonPropertyName("base64Content")]
     public string Base64Content { get; set; } = string.Empty;
 
