@@ -5,3 +5,4 @@ publish-*/
 *.suo
 *.cache
 *.log
+.vs/
